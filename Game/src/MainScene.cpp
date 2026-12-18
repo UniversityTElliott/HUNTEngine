@@ -64,10 +64,15 @@ void MainScene::Init()
     // Physics
     auto* rigidBodyGround = groundCube->AddComponent<HUNT::HUNTRigidBodyComponent>();
     rigidBodyGround->SetTransform(groundTransform);
+    rigidBodyGround->SetTransform(groundTransform);
+    rigidBodyGround->SetMotionType(JPH::EMotionType::Static);
+    rigidBodyGround->SetBoxHalfExtent(HUNT::float3(25.f, 0.5f, 25.f)
+    );
     physicsWorld->CreateBox(rigidBodyGround,
-        HUNT::float3(0.f, 0.f, 0.f),
-        HUNT::float3(25.f, 0.5f, 25.f),
-        JPH::EMotionType::Static);
+        groundTransform->position,
+        rigidBodyGround->GetBoxHalfExtent(),
+        rigidBodyGround->GetMotionType()
+    );
     objects.push_back(std::move(groundCube));
 
     //Falling cube
@@ -80,10 +85,15 @@ void MainScene::Init()
     // Physics
     auto* rigidBodyFalling = fallingCube->AddComponent<HUNT::HUNTRigidBodyComponent>();
     rigidBodyFalling->SetTransform(fallingTransform);
+    rigidBodyFalling->SetMotionType(JPH::EMotionType::Dynamic);
+    rigidBodyFalling->SetBoxHalfExtent(HUNT::float3(0.5f, 0.5f, 0.5f));
+
+
     physicsWorld->CreateBox(rigidBodyFalling,
-        HUNT::float3(0.f, 50.f, 0.f),
-        HUNT::float3(0.5f, 0.5f, 0.5f),
-        JPH::EMotionType::Dynamic);
+        fallingTransform->position,
+        rigidBodyFalling->GetBoxHalfExtent(),
+        rigidBodyFalling->GetMotionType()
+    );
 
     objects.push_back(std::move(fallingCube));
 

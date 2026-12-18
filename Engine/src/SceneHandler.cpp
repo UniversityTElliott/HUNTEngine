@@ -63,6 +63,7 @@ namespace HUNT
             currentScene->GetPhysicsWorld()->Init();
             currentScene->SetSceneAssets(std::make_unique<AssetHandler>(&rendererIn));
             currentScene->Init();
+            currentScene->InitialisePhysicsBodies();
         }
     }
 

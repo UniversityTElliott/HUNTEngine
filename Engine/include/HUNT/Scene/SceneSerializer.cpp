@@ -64,13 +64,30 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
             objectData["mesh"]["name"] =meshComponent->GetAssetName();
         }
 
-        // MODEL
+        //MODEL
         auto* modelComponent = object->GetComponent<HUNT::HUNTModelComponent>();
 
         if (modelComponent)
         {
             objectData["model"]["name"] = modelComponent->getModel()->getModelName();
         }
+
+        //PHYSICS
+        auto* rigidBody =object->GetComponent<HUNT::HUNTRigidBodyComponent>();
+        if (rigidBody)
+        {
+            objectData["physics"]["motionType"] =
+                static_cast<int>(rigidBody->GetMotionType());
+
+            auto extent = rigidBody->GetBoxHalfExtent();
+
+            objectData["physics"]["halfExtent"] = {
+                extent.x,
+                extent.y,
+                extent.z
+            };
+        }
+
 
 
         sceneData["objects"].push_back(objectData);
@@ -99,6 +116,8 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
 
 bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
 {
+    
+
     std::ifstream file(filepath);
 
     if (!file.is_open()) {
@@ -208,7 +227,28 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
             }
         }
 
+        //PHYSICS
+        if (objectData.contains("physics"))
+        {
+            const auto& physicsData = objectData["physics"];
+            auto* transform =object->GetComponent<HUNT::HUNTTransformComponent>();
 
+            auto* rigidBody =object->AddComponent<HUNT::HUNTRigidBodyComponent>();
+
+            rigidBody->SetTransform(transform);
+
+            rigidBody->SetMotionType(static_cast<JPH::EMotionType>(physicsData["motionType"].get<float>()));
+
+            rigidBody->SetBoxHalfExtent(
+                HUNT::float3(
+                    physicsData["halfExtent"][0].get<float>(),
+                    physicsData["halfExtent"][1].get<float>(),
+                    physicsData["halfExtent"][2].get<float>()
+                )
+            );
+        }
+
+        scene.InitialisePhysicsBodies();
     }
 
     return true;

@@ -36,6 +36,24 @@ namespace HUNT {
 			return transform;
 		}
 
+		//Only supporting boxes for physcis currently
+		void SetMotionType(JPH::EMotionType type) {
+			motionType = type;
+		}
+
+		JPH::EMotionType GetMotionType() const {
+			return motionType;
+		}
+
+		void SetBoxHalfExtent(const HUNT::float3& extent) {
+			boxHalfExtent = extent;
+		}
+
+		HUNT::float3 GetBoxHalfExtent() const {
+			return boxHalfExtent;
+		}
+
+
 		HUNT::float3 previousPosition{};
 		HUNT::quat previousRotation{};
 		HUNT::float3 currentPosition{};
@@ -47,5 +65,8 @@ namespace HUNT {
 		//"Front end" transform, will be manipulated by the physics system 
 		HUNTTransformComponent* transform = nullptr;
 		bool isInitialised = false;
+
+		JPH::EMotionType motionType = JPH::EMotionType::Static;
+		HUNT::float3 boxHalfExtent{ 0.5f, 0.5f, 0.5f };
 	};
 }

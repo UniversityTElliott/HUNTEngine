@@ -8,7 +8,7 @@
 #include <string>
 #include <memory>
 #include <vector>
-
+//All this is kinda dirty
 namespace HUNT
 {
     class Scene
@@ -52,7 +52,13 @@ namespace HUNT
         }
         const void ClearObjects()
         {
-            return objects.clear();
+            if (physicsWorld)
+            {
+                physicsWorld->ClearBodies();
+            }
+
+
+           objects.clear();
         }
 
         const bool& IsInitialised() //Ameircan c++
@@ -133,6 +139,41 @@ namespace HUNT
         {
             return sceneAssets.get();
         }
+
+
+        void InitialisePhysicsBodies() {
+
+            for (const auto& object : objects)
+            {
+                //no objecty = dont run
+                if (!object) {
+                    continue;
+                }
+
+                auto* rb =object->GetComponent<HUNTRigidBodyComponent>();
+                //no RB or already exists doesnt run
+                if (!rb || rb->IsInitialised()) {
+                    continue;
+                }
+
+                auto* transform = rb->GetTransform();
+                //no transform doesnt run
+                if (!transform) {
+                    continue;
+                }
+                //Later extend to things instead of boxes
+                physicsWorld->CreateBox(
+                    rb,
+                    transform->position,
+                    rb->GetBoxHalfExtent(),
+                    rb->GetMotionType()
+                );
+            }
+
+
+        }
+
+
 
     protected:
         std::vector<std::unique_ptr<HUNTObject>> objects;
