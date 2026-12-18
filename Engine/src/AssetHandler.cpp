@@ -168,7 +168,7 @@ namespace HUNT
         }
 
         uint32_t index = impl_->models.size();
-        HUNT::Model modelToStore(tempModelMesh);
+        HUNT::Model modelToStore(tempModelMesh,name);
         impl_->models.push_back(std::make_unique<HUNT::Model>(std::move(modelToStore)));
         impl_->modelLookup.emplace(std::move(name), index);
 

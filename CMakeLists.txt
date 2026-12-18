@@ -294,7 +294,7 @@ foreach(SHADER ${SHADER_FILES})
 
         VERBATIM #This exists so cmake listens to me
     )
-    #Add all the shaders to list called COMPILED_SHADERS
+    #Add all the shaders to list called COMPILED_SHADER
     list(APPEND COMPILED_SHADERS
         "${SPV}"
         "${MSL}"

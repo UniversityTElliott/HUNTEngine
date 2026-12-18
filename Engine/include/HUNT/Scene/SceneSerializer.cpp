@@ -6,7 +6,8 @@
 #include "HUNT/Objects/HUNTObject.h"
 #include "HUNT/Objects/Components/HUNTTransformComponent.h"
 #include "HUNT/Objects/Components/HUNTMeshComponent.h"
-
+#include "HUNT/Objects/Components/HUNTModelComponent.h"
+#include "HUNT/Objects/Components/HUNTRigidBodyComponent.h"
 ///https://json.nlohmann.me/api/basic_json/ Had to fish thru this
 //https://www.youtube.com/watch?v=Sa8bdVogGIo was useful too
 
@@ -62,6 +63,15 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
         {
             objectData["mesh"]["name"] =meshComponent->GetAssetName();
         }
+
+        // MODEL
+        auto* modelComponent = object->GetComponent<HUNT::HUNTModelComponent>();
+
+        if (modelComponent)
+        {
+            objectData["model"]["name"] = modelComponent->getModel()->getModelName();
+        }
+
 
         sceneData["objects"].push_back(objectData);
     }
@@ -178,6 +188,27 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
                 std::cerr << "Failed to load mesh: "<< meshName << '\n';
             }
         }
+
+        //MODEL
+        if (objectData.contains("model") && objectData["model"].contains("name"))
+        {
+            std::string modelName =objectData["model"]["name"].get<std::string>();
+
+            HUNT::Model* model =scene.GetSceneAssets()->GetModel(modelName);
+
+            if (model)
+            {
+                auto* modelComponent =object->AddComponent<HUNT::HUNTModelComponent>();
+
+                modelComponent->setModel(model);
+            }
+            else
+            {
+                std::cerr << "Failed to load model: "<< modelName << '\n';
+            }
+        }
+
+
     }
 
     return true;

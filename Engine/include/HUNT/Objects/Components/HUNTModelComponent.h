@@ -41,7 +41,10 @@ namespace HUNT {
         {
             model = data;
         }
-        
+        HUNT::Model* getModel() 
+        {
+            return model;
+        }
 
     private:
         
