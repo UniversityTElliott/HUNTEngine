@@ -76,7 +76,7 @@ namespace HUNT {
 
             if (scene)
             {
-                //reset chosen object prevents crashes
+                //reset chosen object prevents crashess
                 impl_->selectedObject = nullptr;
                 std::string filepath = "Scenes/" + scene->GetName() + ".hscene";
                 if (SceneSerializer::LoadScene(*scene, filepath))
