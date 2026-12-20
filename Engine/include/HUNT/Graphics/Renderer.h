@@ -57,7 +57,7 @@ namespace HUNT {
 
         //Rendering block
         void BeginFrame();
-        void Render(HUNT::Mesh& meshIn, const HUNT::mat4& worldMatrix);
+        void Render(HUNT::Mesh& meshIn, HUNT::Material& materialIn, const HUNT::mat4& worldMatrix);
         void EndFrame();
         
     private:

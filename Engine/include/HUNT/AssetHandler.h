@@ -33,6 +33,10 @@ namespace HUNT
 		 Texture* GetTexture(const std::string& name);
 		 Model* GetModel(const std::string& name);
 		 Mesh* GetMesh(const std::string& name);
+		 //Getter for the UI part
+		 const std::unordered_map<std::string, uint32_t>& GetTextureList() const;
+		 const std::vector<std::unique_ptr<Model>>& GetModelList() const;
+		 const std::vector<std::unique_ptr<Mesh>>& GetMeshList() const;
 
 	private:
 

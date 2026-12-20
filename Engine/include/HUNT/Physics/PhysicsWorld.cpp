@@ -55,6 +55,12 @@ void PhysicsWorld::FixedUpdate(JPH::TempAllocator& tempIn, JPH::JobSystemThreadP
 
 void PhysicsWorld::ClearBodies()
 {
+    //was crashing in a new scene
+    if (!physicsSystem || !sceneObjects)
+    {
+        return;
+    }
+
     auto& bodyInterface = physicsSystem->GetBodyInterface();
     
        

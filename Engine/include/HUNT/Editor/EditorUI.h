@@ -21,6 +21,7 @@ namespace HUNT {
         void DrawViewport();
         void DrawInspector();
         void DrawMiscArea();
+        void DrawTextureBrowser();
 
 
         struct Impl;

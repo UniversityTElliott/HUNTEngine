@@ -6,6 +6,7 @@ namespace HUNT
 
     struct Texture
     {
+
         SDL_GPUTexture* gpuTexture = nullptr;
         int width = 0;
         int height = 0;

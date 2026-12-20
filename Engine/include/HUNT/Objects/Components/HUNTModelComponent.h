@@ -33,13 +33,16 @@ namespace HUNT {
             }
 
             for (auto& mesh : model->getModelMeshes()) {
-                rendererIn.Render(mesh, worldMatrix);
+                auto meshMat = mesh.GetMaterial();
+                rendererIn.Render(mesh,meshMat,worldMatrix);
             }
         }
 
         void setModel(Model* data)
         {
-            model = data;
+            if (data) {
+                model = data;
+            }
         }
         HUNT::Model* getModel() 
         {

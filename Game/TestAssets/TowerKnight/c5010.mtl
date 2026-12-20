@@ -1,0 +1,114 @@
+# Blender MTL File: 'None'
+# Material Count: 8
+
+newmtl #00#|C_Metal[DSB]_Skin.mtd|2
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl #01#|C_Metal[DSB]_Skin.mtd|3
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl #02#|C_Metal[DSB]_Skin.mtd|4
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl #03#|C_Metal[DSB]_Skin.mtd|5
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl ARMS|C_Metal[DSB]_Skin.mtd|1
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_arms.png
+map_Bump  c5010_KingShield_arms_n.png
+map_Ks  c5010_KingShield_arms_s.png
+map_d  c5010_KingShield_arms.png
+
+newmtl BD|C_Metal[DSB]_Skin.mtd|0
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl BD|C_Metal[DSB]_Skin.mtd|0.001
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png
+
+newmtl BD|C_Metal[DSB]_Skin.mtd|0.002
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 2
+map_Kd c5010_KingShield_body.png
+map_Bump  c5010_KingShield_body_n.png
+map_Ks  c5010_KingShield_body_s.png
+map_d  c5010_KingShield_body.png

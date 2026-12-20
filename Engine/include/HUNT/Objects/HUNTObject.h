@@ -6,13 +6,15 @@
 #include <HUNT/Objects/Components/HUNTTransformComponent.h>
 #include <HUNT/Math/mathFunctions.h>
 #include <HUNT/Math/mat4.h>
+#include <string>
 namespace HUNT {
     class Renderer;
 
     class HUNTObject
     {
     public:
-        HUNTObject() : objectID(nextObjectID++) {
+        HUNTObject(std::string name = "NULL") : objectID(nextObjectID++), objectName(name)
+        {
             AddComponent<HUNTTransformComponent>();
             
         }
@@ -59,6 +61,15 @@ namespace HUNT {
              }
         }
 
+        std::string GetName() const {
+            return objectName;
+        }
+
+        void SetName(std::string nameIn) {
+            objectName = nameIn;
+        }
+
+        //Type T shinanegans oh yeah
         template<class T> inline T* AddComponent()
         {
             std::unique_ptr<T> componentPointer = std::make_unique<T>();
@@ -84,6 +95,7 @@ namespace HUNT {
         //https://stackoverflow.com/questions/14585385/best-practice-how-to-get-a-unique-identifier-for-the-object Not sure if good practice but works for now
         inline static uint64_t  nextObjectID = 1;
         uint64_t objectID;
+        std::string objectName;
         std::vector<std::unique_ptr<HUNTBaseComponent>> objectComponents;
 
     };

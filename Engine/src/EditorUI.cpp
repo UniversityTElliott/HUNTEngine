@@ -5,6 +5,9 @@
 #include <HUNT/Scene/Scene.h>
 #include <HUNT/SceneHandler.h>
 #include "HUNT/Scene/SceneSerializer.h"
+
+#include <HUNT/Objects/Components/HUNTMeshComponent.h>
+#include <HUNT/Objects/Components/HUNTModelComponent.h>
 #include <imgui.h>
 
 namespace HUNT {
@@ -16,6 +19,7 @@ namespace HUNT {
         std::string sceneMessage;
         //Shows what objects we selected for the unity style editor
         HUNTObject* selectedObject = nullptr;
+        std::string selectedTextureName;
 
         explicit Impl(Renderer* renderer, SceneHandler* sceneHandler)
             : renderer(renderer),
@@ -39,17 +43,20 @@ namespace HUNT {
         ImGui::SetNextWindowPos(mainViewport->WorkPos);
         ImGui::SetNextWindowSize(mainViewport->WorkSize);
 
-        ImGuiWindowFlags windowFlags =ImGuiWindowFlags_NoTitleBar |ImGuiWindowFlags_NoResize |ImGuiWindowFlags_NoMove |ImGuiWindowFlags_NoCollapse |ImGuiWindowFlags_NoBringToFrontOnFocus;
+        ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
-        ImGui::Begin("HUNT Editor",nullptr,windowFlags);
+        ImGui::Begin("HUNT Editor", nullptr, windowFlags);
 
         if (ImGui::Button("Save Scene"))
         {
             auto* scene = impl_->sceneHandler->GetCurrentScene();
+            auto sceneName = impl_->sceneHandler->GetCurrentScene()->GetName();
 
             if (scene)
             {
-                if (SceneSerializer::SaveScene(*scene,"Scenes/MainScene.hscene"))
+                //cba to use real fileopath
+                std::string filepath = "Scenes/" + scene->GetName() + ".hscene";
+                if (SceneSerializer::SaveScene(*scene, filepath))
                 {
                     impl_->sceneMessage = "Scene saved successfully!";
                 }
@@ -65,13 +72,14 @@ namespace HUNT {
         if (ImGui::Button("Load Scene"))
         {
             auto* scene = impl_->sceneHandler->GetCurrentScene();
+            
 
             if (scene)
             {
                 //reset chosen object prevents crashes
                 impl_->selectedObject = nullptr;
-
-                if (SceneSerializer::LoadScene(*scene, "Scenes/MainScene.hscene"))
+                std::string filepath = "Scenes/" + scene->GetName() + ".hscene";
+                if (SceneSerializer::LoadScene(*scene, filepath))
                 {
                     impl_->sceneMessage = "Scene loaded successfully!";
                 }
@@ -88,7 +96,7 @@ namespace HUNT {
 
         ImGui::Separator();
 
-        ImVec2 available =ImGui::GetContentRegionAvail();
+        ImVec2 available = ImGui::GetContentRegionAvail();
 
         // Layout proportions
         float leftWidth = available.x * 0.18f;
@@ -99,26 +107,26 @@ namespace HUNT {
 
         //ACtual UI
 
-        ImGui::BeginChild("TopSection",ImVec2(available.x, topHeight),ImGuiChildFlags_Borders);
+        ImGui::BeginChild("TopSection", ImVec2(available.x, topHeight), ImGuiChildFlags_Borders);
 
         //Hierarchy
-        ImGui::BeginChild("Object List",ImVec2(leftWidth, topHeight),ImGuiChildFlags_Borders);
+        ImGui::BeginChild("Object List", ImVec2(leftWidth, topHeight), ImGuiChildFlags_Borders);
         DrawHierarchy();
         ImGui::EndChild();
         ImGui::SameLine();
 
         //Viewport
-        ImGui::BeginChild("Viewport",ImVec2(available.x - leftWidth - rightWidth,topHeight),ImGuiChildFlags_Borders);
+        ImGui::BeginChild("Viewport", ImVec2(available.x - leftWidth - rightWidth, topHeight), ImGuiChildFlags_Borders);
         DrawViewport();
         ImGui::EndChild();
         ImGui::SameLine();
 
         // RIGHT: Inspector
-        ImGui::BeginChild("Inspector",ImVec2(rightWidth, topHeight),ImGuiChildFlags_Borders);
+        ImGui::BeginChild("Inspector", ImVec2(rightWidth, topHeight), ImGuiChildFlags_Borders);
         DrawInspector();
         ImGui::EndChild();
         ImGui::EndChild();
-  
+
 
         ImGui::BeginChild("BottomPanel", ImVec2(available.x, bottomHeight), ImGuiChildFlags_Borders);
         DrawMiscArea();
@@ -151,7 +159,8 @@ namespace HUNT {
 
             ImGui::PushID(objectPtr->GetID());
             //CHANGE THIS TO NAME IF I ADD IT
-            std::string label ="Object " + std::to_string(objectPtr->GetID());
+            std::string label = objectPtr->GetName();
+           
 
             if (ImGui::Selectable(label.c_str(), isSelected))
             {
@@ -166,17 +175,17 @@ namespace HUNT {
     {
         ImGui::BeginChild("Viewport");
 
-        ImVec2 viewportSize =ImGui::GetContentRegionAvail();
-      
-        // Tell the renderer how large the viewport is.
-        
-        impl_->renderer->SetViewportSize(viewportSize.x,viewportSize.y);
+        ImVec2 viewportSize = ImGui::GetContentRegionAvail();
 
-        SDL_GPUTexture* viewportTexture =impl_->renderer->GetViewportTexture();
+        // Tell the renderer how large the viewport is.
+
+        impl_->renderer->SetViewportSize(viewportSize.x, viewportSize.y);
+
+        SDL_GPUTexture* viewportTexture = impl_->renderer->GetViewportTexture();
 
         if (viewportTexture != nullptr)
         {
-            ImGui::Image((ImTextureID)viewportTexture,viewportSize);
+            ImGui::Image((ImTextureID)viewportTexture, viewportSize);
         }
 
         ImGui::EndChild();
@@ -188,6 +197,18 @@ namespace HUNT {
 
         ImGui::Text("Inspector");
         ImGui::Separator();
+
+
+        //get current
+        Scene* currentScene = impl_->sceneHandler->GetCurrentScene();
+
+        if (!currentScene)
+        {
+            //if its empty tell user and avoid pointer issues
+            impl_->selectedObject = nullptr;
+            ImGui::Text("No active scene");
+            return;
+        }
 
         //If nothing selected leave empty
         if (impl_->selectedObject == nullptr)
@@ -208,49 +229,51 @@ namespace HUNT {
 
         // Get the selected object's Transform
         auto* transform = impl_->selectedObject->GetComponent<HUNTTransformComponent>();
-
+        auto* rb = impl_->selectedObject->GetComponent<HUNTRigidBodyComponent>();
+        auto* model = impl_->selectedObject->GetComponent<HUNTModelComponent>();
         if (transform == nullptr)
         {
             ImGui::Text("No Transform component!");
             return;
         }
-        bool transformChanged = false;
-        //POSITION
-        if (ImGui::DragFloat3("Position", &transform->position.x, 0.1f))
-        {
-            transformChanged = true;
-        }
-        //ROTATION
-        HUNT::quat rotation = glm::normalize(transform->rotation);
-        float angle = glm::degrees(glm::angle(rotation));
-        float3 axis = glm::axis(rotation);
-        //MAke sure no weird angles
-        if (angle < 0.001f)
-        {
-            axis = float3(0.0f, 1.0f, 0.0f);
-        }
+            bool transformChanged = false;
+        if (model or (rb && rb->GetMotionType() != JPH::EMotionType::Static)) {
+            //POSITION
+            if (ImGui::DragFloat3("Position", &transform->position.x, 0.1f))
+            {
+                transformChanged = true;
+            }
+            //ROTATION
+            HUNT::quat rotation = glm::normalize(transform->rotation);
+            float angle = glm::degrees(glm::angle(rotation));
+            float3 axis = glm::axis(rotation);
+            //MAke sure no weird angles
+            if (angle < 0.001f)
+            {
+                axis = float3(0.0f, 1.0f, 0.0f);
+            }
 
-        if (ImGui::SliderFloat3("Rotation Axis", &axis.x, -1.f,1.f))
-        {
-            axis = glm::normalize(axis);
-            transform->rotation = glm::angleAxis(glm::radians(angle), axis);
-            transformChanged = true;
-        }
+            if (ImGui::SliderFloat3("Rotation Axis", &axis.x, -1.f, 1.f))
+            {
+                axis = glm::normalize(axis);
+                transform->rotation = glm::angleAxis(glm::radians(angle), axis);
+                transformChanged = true;
+            }
 
-        if (ImGui::SliderFloat("Rotation Angle", &angle, 0.1f, 359.9f))
-        {
-            transform->rotation = glm::angleAxis(glm::radians(angle), glm::normalize(axis));
-            transformChanged = true;
-        }
+            if (ImGui::SliderFloat("Rotation Angle", &angle, 0.1f, 359.9f))
+            {
+                transform->rotation = glm::angleAxis(glm::radians(angle), glm::normalize(axis));
+                transformChanged = true;
+            }
 
-        //SCALE
-        if (ImGui::DragFloat3("Scale (Does not change physics)", &transform->scale.x, 0.1f))
-        {
-            transformChanged = true;
+            //SCALE
+            if (ImGui::DragFloat3("Scale (Does not change physics)", &transform->scale.x, 0.1f))
+            {
+                transformChanged = true;
+            }
         }
-
-        //Check if it has a physics body, if it does overwrite it
-        auto* rb = impl_->selectedObject->GetComponent<HUNTRigidBodyComponent>();
+        //PHYSICS
+       // auto* rb = impl_->selectedObject->GetComponent<HUNTRigidBodyComponent>();
         if (rb && transformChanged)
         {
             auto* scene = impl_->sceneHandler->GetCurrentScene();
@@ -265,11 +288,159 @@ namespace HUNT {
                 }
             }
         }
+        //APPLY LOADED TEXTURES
+        ImGui::Separator();
+        ImGui::Text("Texture Assignment");
+
+        // Show currently selected texture
+        if (impl_->selectedTextureName.empty())
+        {
+            ImGui::Text("Select a texture");
+        }
+        else
+        {
+            ImGui::Text("Selected Texture: %s", impl_->selectedTextureName.c_str());
+        }
+
+        //Apply selected texture
+        if (ImGui::Button("Apply Texture"))
+        {
+            Scene* scene = impl_->sceneHandler->GetCurrentScene();
+
+            if (scene && impl_->selectedObject && !impl_->selectedTextureName.empty())
+            {
+                AssetHandler* assets = scene->GetSceneAssets();
+
+                if (assets)
+                {
+                    //get texs
+                    Texture* texture = assets->GetTexture(impl_->selectedTextureName);
+
+                    if (texture)
+                    {
+                        //get mesh comp
+                        HUNTMeshComponent* meshComponent =impl_->selectedObject->GetComponent<HUNTMeshComponent>();
+
+                        if (meshComponent)
+                        {
+                            //get data
+                            Mesh& mesh = meshComponent->GetMesh();
+                            //set tex and texname
+                            meshComponent->GetMaterial().SetTexture(texture,impl_->selectedTextureName);
+  
+                           
+
+                            impl_->sceneMessage = "Texture aplied";
+                        }
+                        else
+                        {
+                            impl_->sceneMessage = "Model/No mesh component";
+                        }
+                    }
+                    else
+                    {
+                        impl_->sceneMessage = "Texture not found";
+                    }
+                }
+            }
+        }
+
+        // Display feedback
+        if (!impl_->sceneMessage.empty())
+        {
+            ImGui::TextWrapped("%s", impl_->sceneMessage.c_str());
+        }
     }
 
     void EditorUI::DrawMiscArea()
     {
-        ImGui::Text("Blank for another feature");
-        ImGui::Separator();
+        if (ImGui::BeginTabBar("AssetBrowserTabs"))
+        {
+            //TEXTURES TAB
+            if (ImGui::BeginTabItem("Textures"))
+            {
+                DrawTextureBrowser();
+                ImGui::EndTabItem();
+            }
+
+            ImGui::EndTabBar();
+        }
     }
-}
+    void EditorUI::DrawTextureBrowser()
+    {
+        //Get all nessecary compoents for the asset library
+        Scene* scene = impl_->sceneHandler->GetCurrentScene();
+        if (!scene)
+        {
+            return;
+        }
+
+        AssetHandler* assets = scene->GetSceneAssets();
+        if (!assets)
+        {
+            ImGui::Text("No Asset Handler");
+            return;
+        }
+
+        const auto& textures = assets->GetTextureList();
+        ImGui::Text("Loaded Textures: %zu", textures.size());
+        ImGui::Separator();
+
+        //settings
+        float thumbnailSize = 80.0f;
+        float spacing = 15.0f;
+        float availableWidth = ImGui::GetContentRegionAvail().x;
+
+        //calc how many thumbnails for horizontally
+        int columns = std::max(1, static_cast<int>(availableWidth / (thumbnailSize + spacing)));
+
+        //create grid
+        ImGui::Columns(columns, nullptr, false);
+
+        //loop thru all loaded textures
+        for (const auto& [name, id] : textures)
+        {
+            Texture* texture = assets->GetTexture(name);
+
+            if (!texture)
+            {
+                continue;
+            }
+
+            ImGui::PushID(name.c_str());
+
+            //fetch the actual gpu texture
+            SDL_GPUTexture* gpuTexture = texture->GetGPUTexture();
+
+            //if the GPU texture exists, make an image of it and make it selectable
+            if (gpuTexture)
+            {
+
+                ImGui::Image((ImTextureID)gpuTexture, ImVec2(thumbnailSize, thumbnailSize));
+
+                if (ImGui::IsItemClicked())
+                {
+                    impl_->selectedTextureName = name;
+                }
+
+                if (impl_->selectedTextureName == name)
+                {
+                    ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), IM_COL32(255, 200, 50, 255), 0.0f, 0, 3.0f);
+                }
+            }
+            else
+            {
+                //if not say invalid
+                ImGui::Button("Invalid Texture", ImVec2(thumbnailSize, thumbnailSize));
+            }
+            //name
+            ImGui::TextWrapped("%s", name.c_str());
+            ImGui::NextColumn();
+            ImGui::PopID();
+
+        }
+            //reset
+            ImGui::Columns(1);
+        }
+    }
+

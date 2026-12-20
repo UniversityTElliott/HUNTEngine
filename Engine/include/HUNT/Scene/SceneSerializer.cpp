@@ -31,6 +31,7 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
         json objectData;
 
         objectData["id"] = object->GetID();
+        objectData["name"] = object->GetName();
         //TRANSFORM
         auto* transform = object->GetComponent<HUNT::HUNTTransformComponent>();
         if (transform)
@@ -62,6 +63,7 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
         if (meshComponent)
         {
             objectData["mesh"]["name"] =meshComponent->GetAssetName();
+            objectData["material"]["texture"] = meshComponent->GetMaterial().GetTextureName();
         }
 
         //MODEL
@@ -76,8 +78,7 @@ bool SceneSerializer::SaveScene(HUNT::Scene& scene, const std::string& filepath)
         auto* rigidBody =object->GetComponent<HUNT::HUNTRigidBodyComponent>();
         if (rigidBody)
         {
-            objectData["physics"]["motionType"] =
-                static_cast<int>(rigidBody->GetMotionType());
+            objectData["physics"]["motionType"] =static_cast<int>(rigidBody->GetMotionType());
 
             auto extent = rigidBody->GetBoxHalfExtent();
 
@@ -134,8 +135,7 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
         return false;
     }
 
-    if (!sceneData.contains("objects") ||
-        !sceneData["objects"].is_array())
+    if (!sceneData.contains("objects") || !sceneData["objects"].is_array())
     {
         return false;
     }
@@ -151,8 +151,13 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
         if (objectData.contains("id"))
         {
             object->SetID(objectData["id"].get<uint64_t>());
-        }
 
+        }
+        // NAME
+        if (objectData.contains("name"))
+        {
+            object->SetName(objectData["name"].get<std::string>());
+        }
         //TRANSFORM
         if (objectData.contains("transform"))
         {
@@ -188,25 +193,57 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
                 );
             }
         }
-
+        //
+        // 
+        // 
+        // HUNT::Texture* texture = GetTexture(name);
+        //material.SetTexture(texture);
         //MESH
+        //if its in the json
         if (objectData.contains("mesh") &&objectData["mesh"].contains("name"))
         {
+            //get it from the asset manager
             std::string meshName =objectData["mesh"]["name"].get<std::string>();
-
             HUNT::Mesh* mesh = scene.GetSceneAssets()->GetMesh(meshName);
 
+            //set it
             if (mesh)
             {
+                //mesh
                 auto* meshComponent =object->AddComponent<HUNT::HUNTMeshComponent>();
-
                 meshComponent->SetMesh(mesh);
+      
             }
             else
             {
                 std::cerr << "Failed to load mesh: "<< meshName << '\n';
             }
         }
+
+        // MATERIAL / TEXTURE
+        //if its in the json
+        if (objectData.contains("material") &&objectData["material"].contains("texture"))
+        {
+            //get it from the asset manager
+            std::string textureName =objectData["material"]["texture"].get<std::string>();
+            HUNT::Texture* texture =scene.GetSceneAssets()->GetTexture(textureName);
+            //set it
+            if (texture)
+            {
+                auto* meshComponent =object->GetComponent<HUNT::HUNTMeshComponent>();
+
+                if (meshComponent)
+                {
+                    meshComponent->GetMaterial().SetTexture(texture,textureName);
+
+                }
+            }
+            else
+            {
+                std::cerr << "Failed to load texture: "<< textureName << '\n';
+            }
+        }
+
 
         //MODEL
         if (objectData.contains("model") && objectData["model"].contains("name"))
@@ -248,8 +285,8 @@ bool SceneSerializer::LoadScene(HUNT::Scene& scene, const std::string& filepath)
             );
         }
 
-        scene.InitialisePhysicsBodies();
     }
+        scene.InitialisePhysicsBodies();
 
     return true;
 }

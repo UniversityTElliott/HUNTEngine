@@ -20,12 +20,10 @@ void TutorialScene::Init()
     sceneAssets->LoadTextureToAssetHandler("TestAssets/bunny.png", "bunny");
     sceneAssets->LoadModelToAssetHandler("TestAssets/Goron.obj", "Goron");
 
-    auto model = std::make_unique<HUNT::HUNTObject>();
+    auto model = std::make_unique<HUNT::HUNTObject>("Guy");
     auto* modelComp = model->AddComponent<HUNT::HUNTModelComponent>();
     modelComp->setModel(sceneAssets->GetModel("Goron"));
     objects.push_back(std::move(model));
-
-
 
 
 }

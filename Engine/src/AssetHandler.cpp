@@ -1,3 +1,4 @@
+
 #include "HUNT/AssetHandler.h"
 #include <HUNT/Graphics/HUNTMesh/Material.h>
 #include <HUNT/Graphics/HUNTMesh/Texture.h>
@@ -5,6 +6,7 @@
 #include <HUNT/Graphics/HUNTMesh/Model.h>
 #include <HUNT/Graphics/Renderer.h>
 
+#include <filesystem>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
@@ -101,7 +103,8 @@ namespace HUNT
         }
 
         std::vector<HUNT::Mesh>tempModelMesh;
-        std::string modelPath = "TestAssets/";
+        //get the path WITHOUT the obj part
+        std::string modelPath = std::filesystem::path(path).parent_path().string() + "/";
         //FOR EACH MESH THAT EXISTS
         for (int i = 0; i < scene->mNumMeshes; ++i) {
             const aiMesh* mesh = scene->mMeshes[i];
@@ -149,7 +152,7 @@ namespace HUNT
 
                 LoadTextureToAssetHandler(fullPath.c_str(), name);
                 HUNT::Texture* texture = GetTexture(name);
-                material.SetTexture(texture);
+                material.SetTexture(texture,name);
             }
 
 
@@ -235,6 +238,21 @@ namespace HUNT
         }
         //Search it in the vector (oh so contiguous)
         return impl_->meshes.at(meshID->second).get();
+    }
+
+    const std::unordered_map<std::string, uint32_t>& AssetHandler::GetTextureList() const
+    {
+        return impl_->textureLookup;
+    }
+
+    const std::vector<std::unique_ptr<Model>>& AssetHandler::GetModelList() const
+    {
+        return impl_->models;
+    }
+
+    const std::vector<std::unique_ptr<Mesh>>& AssetHandler::GetMeshList() const
+    {
+        return impl_->meshes;
     }
 
 

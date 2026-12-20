@@ -48,14 +48,15 @@ void MainScene::Init()
    //Test
     sceneAssets->LoadTextureToAssetHandler("TestAssets/bunny.png", "bunny");
     sceneAssets->LoadModelToAssetHandler("TestAssets/Goron.obj", "Goron");
+    sceneAssets->LoadModelToAssetHandler("TestAssets/TowerKnight/c5010.obj", "Knight");
 
     HUNT::Material bunnyMat;
-    bunnyMat.SetTexture(sceneAssets->GetTexture("bunny"));
+    bunnyMat.SetTexture(sceneAssets->GetTexture("bunny"),"bunny");
     sceneAssets->LoadMeshToAssetHandler(data1, bunnyMat, "Cube");
 
 
     //THIS IS ALL A TEST
-    auto groundCube = std::make_unique<HUNT::HUNTObject>();
+    auto groundCube = std::make_unique<HUNT::HUNTObject>("Ground Cube");
     auto* meshComp = groundCube->AddComponent<HUNT::HUNTMeshComponent>();
     meshComp->SetMesh(sceneAssets->GetMesh("Cube"));
     auto* groundTransform = groundCube->GetComponent<HUNT::HUNTTransformComponent>();
@@ -76,7 +77,7 @@ void MainScene::Init()
     objects.push_back(std::move(groundCube));
 
     //Falling cube
-    auto fallingCube = std::make_unique<HUNT::HUNTObject>();
+    auto fallingCube = std::make_unique<HUNT::HUNTObject>("Falling Cube");
     auto* meshComp1 = fallingCube->AddComponent<HUNT::HUNTMeshComponent>();
     meshComp1->SetMesh(sceneAssets->GetMesh("Cube"));
     auto* fallingTransform = fallingCube->GetComponent<HUNT::HUNTTransformComponent>();
@@ -98,10 +99,15 @@ void MainScene::Init()
     objects.push_back(std::move(fallingCube));
 
 
-    auto model = std::make_unique<HUNT::HUNTObject>();
+    auto model = std::make_unique<HUNT::HUNTObject>("Goron Model");
     auto* modelComp = model->AddComponent<HUNT::HUNTModelComponent>();
     modelComp->setModel(sceneAssets->GetModel("Goron"));
     objects.push_back(std::move(model));
+
+    auto model1 = std::make_unique<HUNT::HUNTObject>("Knight Model");
+    auto* modelComp1 = model1->AddComponent<HUNT::HUNTModelComponent>();
+    modelComp1->setModel(sceneAssets->GetModel("Knight"));
+    objects.push_back(std::move(model1));
 
 
 

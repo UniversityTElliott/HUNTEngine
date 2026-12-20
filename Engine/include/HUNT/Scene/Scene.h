@@ -171,6 +171,7 @@ namespace HUNT
             }
 
 
+            physicsWorld->UpdateSceneObjects(&objects);
         }
 
 

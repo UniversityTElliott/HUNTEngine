@@ -23,7 +23,7 @@ namespace HUNTgame {
     bool DemoGame::Start(HUNT::Engine& engine) {
         //Makes and sets main scene
         engine.GetSceneHandler().CreateScene<MainScene>();
-        engine.GetSceneHandler().CreateScene<TutorialScene>();
+        engine.GetSceneHandler().CreateScene<TutorialScene>(); //add scene names
 
         return true;
     }
@@ -52,4 +52,7 @@ namespace HUNTgame {
 //1. A way to save and load scenes. 
 // 2. A way to dynamically add objects with buttons in the scene. 
 // 3. A way to see all assets and apply the to things. 
-// 4. A way to move objects around like blender (could use the imgui fork that adds blender esque stuff)
+// 4. A way to move objects around like blender (could use the 
+// 
+// 
+// fork that adds blender esque stuff)

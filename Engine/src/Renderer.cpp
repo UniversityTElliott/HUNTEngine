@@ -819,7 +819,7 @@ namespace HUNT {
 
     
 
-    void Renderer::Render(HUNT::Mesh& meshIn, const HUNT::mat4& worldMatrix)
+    void Renderer::Render(HUNT::Mesh& meshIn, HUNT::Material& materialIn, const HUNT::mat4& worldMatrix)
     {
         //TODO::ADD FALLBACKS FOR EMPTY MESH OR STRUCTURE EHRE
         if (impl_->renderPass == nullptr or impl_->renderCommandBuffer == nullptr or impl_->gpuPipeline == nullptr)
@@ -836,7 +836,7 @@ namespace HUNT {
         //impl_->frameVertexBuffers.push_back(vertexBuffer);
 
 
-        HUNT::Texture* texture = meshIn.GetMaterial().GetTexture();
+        HUNT::Texture* texture = materialIn.GetTexture();
         
         if (texture!=nullptr && impl_->textureSampler)
         {

@@ -64,7 +64,7 @@ namespace HUNT {
        HUNT::MeshData meshData;
        std::string meshName;
        uint32_t identifier = 0;
-       HUNT::Material meshMaterial; //change later idk if I want the mesh to own the material or the renderer
+       HUNT::Material meshMaterial; //default material
 
     };
 
